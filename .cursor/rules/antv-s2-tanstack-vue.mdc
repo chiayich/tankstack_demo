@@ -1,0 +1,26 @@
+---
+description: TanStack Vue 表格与透视项目边界与实现约束
+alwaysApply: true
+---
+
+# 技术栈（必须）
+
+- 本项目在 **Node 16** 与 **Vue 3** 环境下实现。
+- **数据与状态层**：服务端数据请求、缓存、加载与错误状态统一使用 **TanStack Vue** 实现（以 `@tanstack/vue-query` 为主）；禁止在业务层手写请求队列、轮询或全局请求状态替代。
+- **表格与透视能力**：表格展示、分组、聚合、排序、筛选、透视等必须基于 **TanStack Vue** 的 `@tanstack/vue-table` 及其官方能力实现（列定义、分组、聚合函数、状态管理、排序/筛选 API 等）。
+- 专注使用 TanStack Table 完成复杂动态表格需求（包含透视、编辑、维度下钻等）。
+
+# 目录结构与依赖边界（必须）
+
+- 目录结构以 `README.md` 为准：**采用「边界上下文 + 四层分层」**。
+- 新增代码必须放入正确分层：`presentation → application → domain`；`infrastructure` 仅用于实现 `application` 的 ports。
+- 禁止跨上下文引用内部实现：`contexts/A` 不得直接 import `contexts/B` 的内部模块；跨上下文共享只允许通过 `shared/`（通用能力）或后端接口契约协作。
+- 页面组合层固定在 `src/app/views/`：只做路由/布局/组合，不写业务规则、不直连 API、不直接构建 Table 的 columns/options。
+- 权限为横切能力：权限模型与判断入口只允许放在 `src/shared/**/permission/`；各上下文只消费权限结果（composable/指令/适配器），不得在各 context 内重复实现权限判断逻辑。
+- TanStack Table 通用基建只允许放在 `src/shared/presentation/table/`（或 `src/shared/presentation/tanstack-table/`）；各 context 只能做本域适配与配置桥接，禁止复制 shared 基建。
+
+# TanStack Vue 使用边界（必须）
+
+- **Query 层**：所有服务端数据获取（列表、详情、下拉选项等）通过 `useQuery` / `useMutation` 或 application 层封装的 composable 暴露；禁止在 views 或 presentation 组件内直接 `fetch`/`axios` 后 setState。
+- **共享 Query 客户端**：在 `src/app/` 或 `src/shared/` 内提供唯一的 `QueryClient` 与 `VueQueryPlugin` 挂载，各 context 仅消费，不重复创建。
+- **与 Table 的配合**：表格/透视所需的数据源由 application 层通过 TanStack Query 取数后向下传递（作为 Table 的 `data`/`getCoreRowModel` 等输入）；Table 仅负责列定义、分组/聚合、渲染与交互，不直接发起数据请求。
