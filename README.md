@@ -28,6 +28,23 @@ Cross-context sharing is only allowed via `src/shared/`.
 - `src/shared/presentation/tanstack-table/` shared TanStack Table base infrastructure
 - `src/shared/permission/` centralized permission model and checks
 - `src/contexts/<context>/` bounded contexts with four-layer structure
+## Module Map (From Screenshot)
+
+- 0.经营目标管理
+- 0.1 渠道目标导入
+- 1.OTB管理
+- 1.1 季中OTB滚动
+- 1.1.1 目标滚动
+- 1.1.2 OTB详情
+- 1.2 季前OTB
+- 2.1.2 目标版本管理
+- 2.1.3 目标详情
+- 2.1.4 OTB版本管理
+- 2.1.5 OTB详情
+- 2.CO滚动下单
+- 2.1 库存滚动详情
+- 2.2 下单报表
+- 3.OTB复盘/报表
 
 ## TanStack Query Rules (Must)
 
@@ -49,6 +66,5 @@ Cross-context sharing is only allowed via `src/shared/`.
 
 ## Getting Started
 
-1. Install dependencies
-2. Run the dev server
-
+1. Install dependencies: `npm install`
+2. Run the dev server: `npm run dev`
